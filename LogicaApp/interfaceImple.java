@@ -24,6 +24,7 @@ static List <Monstrous>listaMonstruos=new ArrayList<>();//Secrea la lista de Mon
 static List <Jugador>listaJugador=new ArrayList<>();//Se crea lista donde irán  los jugadores y sus puntajes historicos
 static List <Monstrous>listaMonsEscogido=new ArrayList<>();//
 static List <Jugador>listaJugadorOriginal=new ArrayList<>();
+static int lugarJug=0;
 	@Override
 	public void Ejecutar() {
 		// TODO Auto-generated method stub
@@ -55,7 +56,7 @@ static List <Jugador>listaJugadorOriginal=new ArrayList<>();
 	}
 
 	
-	public void crearHombreLobo(int vida, int velocidad, int fuerza, int resistencia, int ferocidad, float faseLunar) {
+	public void crearHombreLobo(int vida, int velocidad, int fuerza, int resistencia, int ferocidad, int faseLunar) {
 		// Se crea hombre lobo
 		hombreLobo HombreLobo = new hombreLobo("HombreLobo",vida,velocidad,fuerza,resistencia,ferocidad,faseLunar);
 		HombreLobo.toString();
@@ -72,7 +73,7 @@ static List <Jugador>listaJugadorOriginal=new ArrayList<>();
 		return false;
 	}
 	public boolean DatoValidoZombie(int fuerzaMordida) {
-		if(0<fuerzaMordida && fuerzaMordida>100) {
+		if(0<=fuerzaMordida && fuerzaMordida>=100) {
 			return true;
 		}
 		
@@ -178,36 +179,30 @@ static List <Jugador>listaJugadorOriginal=new ArrayList<>();
 		// Una vez que sabemos que el nombre no está en blanco,
 		//Se corrobora que no hay espacios entre ellos:
 		
-		String[] Partes=nombreIngresado.split(" ",-1);
+		String[] Partes=nombreIngresado.split("; ",-1);
+		
 		if(Partes.length >=2) {
-				return false;
-				
-			}else {
-				Partes=nombreIngresado.split(";",-1);
-				if(Partes.length >=2) {
-					return false;
+			return false;
 					
-				}
 			}
+			
 		return true;
 		}
 
 
 	@Override
-	public String buscarNombre(String nombreIngresado) {
+	public boolean buscarNombre(String nombreIngresado) {
 		// Primero buscar si el nombre existe:
 		for (int i = 0; i < listaJugador.size(); i++) {
 			if(listaJugador.get(i).getNombre().equalsIgnoreCase(nombreIngresado)) {
-				return "El jugador ya está ingresado."
-						+ "El jugador se llama: "+nombreIngresado+"\r\n "
-						+ "El puntaje máximo que tuvo fue: " + listaJugador.get(i).getPuntajeHistorico();
+				return true;
 			}
 			
 		}
 		//El nombre no se encuentra ingresado.Guardarlo en la lista
 		Jugador jug=new Jugador(nombreIngresado,0);
 		listaJugador.add(jug);
-		return "El jugador no había estado ingresado. Se guarda en el registro";
+		return false;
 		
 		
 	}
@@ -217,6 +212,7 @@ static List <Jugador>listaJugadorOriginal=new ArrayList<>();
 	public String escogerMonstruos( int lugar) {
 		// Se muestran los monstruos que están disponibles.
 		Monstrous esco=null;
+		lugar=lugar-1;
 		listaMonsEscogido.add(listaMonstruos.get(lugar));
 		listaMonstruos.get(lugar).setDispo(false);
 		esco=listaMonsEscogido.get(lugar);
@@ -268,45 +264,37 @@ static List <Jugador>listaJugadorOriginal=new ArrayList<>();
 			}
 			if(sigue) {
 			//Tipo;Vida;Velocidad;Fuerza;Resistencia;
-				if(Partes.length == 7 || Partes.length==6) {
+				if(Partes.length == 7 ) {
 				switch(tipoMonstuo) {
 				case "Vampiro":
 					//VelocidadDeVuelo;ResistenciaAlSol
-					int VelocidadDeVuelo=Integer.parseInt(Partes[5]);
-					int ResistenciaAlSol=Integer.parseInt(Partes[6]);
-					sigue=datovalidoVampiro(VelocidadDeVuelo,ResistenciaAlSol);
+					int VelocidadDeVuelo=0;
+					int ResistenciaAlSol=0;
+					try {
+						VelocidadDeVuelo=Integer.parseInt(Partes[5]);
+						ResistenciaAlSol=Integer.parseInt(Partes[6]);
+						sigue=datovalidoVampiro(VelocidadDeVuelo,ResistenciaAlSol);
+					}catch(NumberFormatException e) {
+						System.out.println("Error en el formato del num");
+					}
+					
 					if(sigue) {
 					crearVampiro(Vida,Velocidad,Fuerza,Resistencia,VelocidadDeVuelo,ResistenciaAlSol);
 					}else {
 						return "Problema con los datos ingresados.";
 					}
 					break;
-				
-				case "Zombi":
-					int fuerzaMordida=Integer.parseInt(Partes[5]);
-					sigue=DatoValidoZombie(fuerzaMordida);
-					if(sigue) {
-						crearZombie(Vida,Velocidad,Fuerza,Resistencia,fuerzaMordida);
-					}else {
-						return "Valores no válidos para crear un zombie";
-					}
-					
-					break;
-				
-				case "Momia":
-					int LongitudVendajes=Integer.parseInt(Partes[5]);
-					sigue=datoValidoMomia(LongitudVendajes);
-					if(sigue) {
-					crearMomia(Vida,Velocidad,Fuerza,Resistencia,LongitudVendajes);
-					}else {
-						return "Problema con los datos ingresados.";
-					}
-					break;
-					
 				case "HombreLobo":
-					int Ferocidad=Integer.parseInt(Partes[5]);;
-					float FaseLunar=Float.parseFloat(Partes[6]);
-					sigue=datoValidoHombreLobo(Ferocidad,FaseLunar);
+					int Ferocidad=0;
+					int FaseLunar=0;
+					try {
+						Ferocidad=Integer.parseInt(Partes[5]);;
+						FaseLunar=Integer.parseInt(Partes[6]);
+						sigue=datoValidoHombreLobo(Ferocidad,FaseLunar);
+					}catch(NumberFormatException e) {
+						System.out.println("Error en el formato del num");
+					}
+					
 					if(sigue) {
 					crearHombreLobo(Vida,Velocidad,Fuerza,Resistencia,Ferocidad,FaseLunar);
 					}else {
@@ -320,6 +308,43 @@ static List <Jugador>listaJugadorOriginal=new ArrayList<>();
 					return "Tipo de mounstruo no válido";
 						}
 					
+					}else {
+						if(Partes.length==6) {
+							switch(tipoMonstuo) {
+							
+							case "Zombi":
+								int fuerzaMordida=0;
+								try {
+									fuerzaMordida=Integer.parseInt(Partes[5]);
+								}catch(NumberFormatException e) {
+									System.out.println("Error en el formato del num");
+								}
+								
+								sigue=DatoValidoZombie(fuerzaMordida);
+								if(sigue) {
+									crearZombie(Vida,Velocidad,Fuerza,Resistencia,fuerzaMordida);
+								}else {
+									return "Valores no válidos para crear un zombie";
+								}
+								
+								break;
+								
+							case "Momia":
+								int LongitudVendajes=0;
+								try {
+									LongitudVendajes=Integer.parseInt(Partes[5]);
+								}catch(NumberFormatException e) {
+									System.out.println("Error en el formato del num");
+								}
+								sigue=datoValidoMomia(LongitudVendajes);
+								if(sigue) {
+								crearMomia(Vida,Velocidad,Fuerza,Resistencia,LongitudVendajes);
+								}else {
+									return "Problema con los datos ingresados.";
+								}
+								break;
+							}
+						}
 					}
 				
 				return "Mounstruo cargado";
@@ -403,6 +428,7 @@ static List <Jugador>listaJugadorOriginal=new ArrayList<>();
 		for (int i = 0; i < listaJugador.size(); i++) {
 			if(listaJugador.get(i).getNombre().equalsIgnoreCase(jugadorActual)) {
 				if(listaJugador.get(i).getPuntajeHistorico() ==0) {
+					lugarJug=i;
 					return true;
 				}
 			}
@@ -428,7 +454,13 @@ static List <Jugador>listaJugadorOriginal=new ArrayList<>();
 		return false;
 	}
 
+
+	public void buscarPuntaje(Jugador jugador) {
+		// TODO Auto-generated method stub
+		int puntaje=listaJugador.get(lugarJug).getPuntajeHistorico();
+		jugador.setPuntajeHistorico(puntaje);
 	}
 
+	}
 
 
