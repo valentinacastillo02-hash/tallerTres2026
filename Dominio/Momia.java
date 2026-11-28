@@ -1,11 +1,12 @@
 package Dominio;
 
-import App.CazaCalabasasImpl;
+
 import App.Furioso;
-import App.LanzamientoLápidasImpl;
+
 import App.Regenerable;
-import App.SobrevivirAmanecerImpl;
+
 import App.calculoCarreraCementerio;
+import App.miniJuego;
 
 
 public class Momia extends Monstrous implements Regenerable,Furioso{
@@ -96,10 +97,50 @@ public class Momia extends Monstrous implements Regenerable,Furioso{
 
 
 
+	
+
+
+
 	@Override
-	public void accept(calculoCarreraCementerio visitor) {
+	public void accept(miniJuego visitor) {
 		// TODO Auto-generated method stub
-		
+		visitor.miniJuego(this);
+	}
+
+
+
+
+	@Override
+	public double potencialSobrevivirAmanecer() {
+		double potencial = (this.getResistencia() + this.getVida()) / 2 * ( 1 + this.getLongitudVendajes() / 300); 
+		return potencial;
+	}
+
+
+
+	@Override
+	public double potencialLanzamientoLapidas() {
+		// Fuerza + LongitudVendajes / 10
+				double puntaje = this.getFuerza() + this.getLongitudVendajes() / 10;
+				return puntaje;
+	}
+
+
+
+	@Override
+	public double potencialCazaCalabazas() {
+		double potencial=(this.getLongitudVendajes() * this.getFuerza())/200;
+		//double puntaje=calculPuntaje(potencial,efectiva);
+		return potencial;
+	}
+
+
+
+	@Override
+	public double potencialCarreraCementerio() {
+		double potencial=this.getVelocidad()*100/(100 +this.getLongitudVendajes());
+		//potencial=HabilidadMonstruo(potencial,efectiva,tipo);
+		return potencial;
 	}
 
 
