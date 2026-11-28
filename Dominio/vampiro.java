@@ -1,11 +1,10 @@
 package Dominio;
 
-import App.CazaCalabasasImpl;
-import App.LanzamientoLápidasImpl;
 import App.Mordedor;
-import App.SobrevivirAmanecerImpl;
+
 import App.Volador;
 import App.calculoCarreraCementerio;
+import App.miniJuego;
 
 public class vampiro extends Monstrous implements Mordedor, Volador {
 	private int velocidadDeVuelo;
@@ -38,12 +37,6 @@ public class vampiro extends Monstrous implements Mordedor, Volador {
 		return "Vampiro [=" + super.toString()+" velocidadDeVuelo=" + velocidadDeVuelo + ", resistenciaAlSol=" + resistenciaAlSol+ "]";
 	}
 
-
-	@Override
-	public void accept(calculoCarreraCementerio visitor) {
-		// TODO Auto-generated method stub
-		
-	}
 
 
 	@Override
@@ -99,6 +92,45 @@ public class vampiro extends Monstrous implements Mordedor, Volador {
 		// Se notifica que se ha activado
 		return "Activada habilidad de la Vamprio: Morder";
 		
+	}
+
+
+	@Override
+	public void accept(miniJuego visitor) {
+		// TODO Auto-generated method stub
+		visitor.miniJuego(this);
+	}
+
+
+
+	@Override
+	public double potencialSobrevivirAmanecer() {
+		// Resistencia × ResistenciaAlSol / 100
+				double potencial = this.getResistencia() * this.getResistenciaAlSol() / 100;
+				return potencial;
+	}
+
+
+	@Override
+	public double potencialLanzamientoLapidas() {
+		// Fuerza + VelocidadDeVuelo / 4
+				double puntaje=this.getFuerza() + this.getVelocidadDeVuelo() / 4;
+				return puntaje;
+	}
+
+
+	@Override
+	public double potencialCazaCalabazas() {
+		double potencial=(this.getFuerza() + this.getVelocidad())/3;
+		return potencial;
+	}
+
+
+	@Override
+	public double potencialCarreraCementerio() {
+		double potencial=(this.getVelocidad() + 2*this.getVelocidadDeVuelo())/2; 
+		//potencial=HabilidadMonstruo(potencial,efectiva,tipo);
+		return potencial;
 	}
 	
 	
