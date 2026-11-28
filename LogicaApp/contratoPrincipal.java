@@ -13,10 +13,13 @@ public interface contratoPrincipal {
 
 	boolean corroborarEspacioS(String nombreIngresado);
 
-	String buscarNombre(String nombreIngresado);
+	boolean buscarNombre(String nombreIngresado);
 
 	String escogerMonstruos(int lugar);
 
 	int obtTamañoMons();
 
 	Monstrous obtenerMonstruo(int lugar);
+
+	
+}
