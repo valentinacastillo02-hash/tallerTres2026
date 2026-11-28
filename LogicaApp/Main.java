@@ -1,3 +1,4 @@
+
 package App;
 //Valentina Castillo rut=15.166.692-2   Carrera:ITI
 
@@ -8,6 +9,8 @@ import java.io.IOException;
 import java.util.Iterator;
 import java.util.Scanner;
 
+import Dominio.Jugador;
+import Dominio.MiniJuego;
 import Dominio.Momia;
 import Dominio.Monstrous;
 import Dominio.Zombie;
@@ -19,12 +22,18 @@ import Dominio.vampiro;
 public class Main {
 	static String jugadorActual=""; 
 	static boolean jugoAlgo=false;
-	static SobrevivirAmanecerImpl sobrevivir=new SobrevivirAmanecerImpl();
-	static LanzamientoLápidasImpl lanza= new LanzamientoLápidasImpl();
 	static interfaceImple interf=null;
 	static calculoCarreraCementerio cement=new calculoCarreraCementerio();
-	static CazaCalabasasImpl cazas=new CazaCalabasasImpl();
 	static Scanner s=new Scanner(System.in);
+	static Jugador jugador=null;
+	static MiniJuego carreracementerio=new MiniJuego(jugador,false,0);;	
+	static MiniJuego cazaCalab=new MiniJuego(jugador,false,0);
+	static MiniJuego lanLap=new MiniJuego(jugador,false,0);
+	static MiniJuego sobAmna=new MiniJuego(jugador,false,0);
+	static int option=0;
+	
+	
+	
 	public static void main(String[] args) throws IOException {
 		if(interf == null) {
 			interf= new interfaceImple();
@@ -39,14 +48,15 @@ public class Main {
 		
 		leerArchivoMonstruos(arch);
 		menu();
-		menuMiniJuego();
+		menuMiniJuego(jugador);
 	
 	}
 
-	public static void menuMiniJuego() {
+	public static void menuMiniJuego(Jugador jugador2) {
 		// Se presenta el minijuego
-		int opc=0;
-		while(opc !=6) {
+		String opc="";
+		int o=0;
+		while(!opc.equalsIgnoreCase("6")) {
 		System.out.println(""
 				+ "1) Jugar un minijuego\r\n"
 				+ "2) Ver catálogo de monstruos\r\n"
@@ -58,25 +68,27 @@ public class Main {
 		System.out.println("Ingrese la opción que desee:");
 		try {
 			System.out.println();
-			opc=s.nextInt();
-		}catch(Exception e) {
+			opc=s.nextLine();
+			o=Integer.parseInt(opc);
+		}catch(NumberFormatException e) {
 			System.out.println("Error al ingresar el valor.");
 		}
-		while(0>=opc || opc>7) {
+		while(1>o || o>6) {
 			
 			System.out.println("Valores fuera del Rango permitido");
 			try {
 				System.out.print("Escoja el juego que desee usar:");
 				System.out.println();
-				opc=s.nextInt();
-			}catch(Exception e) {
+				opc=s.nextLine();
+				o=Integer.parseInt(opc);
+			}catch(NumberFormatException e) {
 				System.out.println("Error al ingresar el valor.");
 			}
 		}
 		
-		switch(opc) {
+		switch(o) {
 		case 1:
-			jugarMiniJuego(false,jugoAlgo);
+			jugarMiniJuego(false,jugador2);
 			break;
 		case 2:
 			catalogoMounstros();
@@ -110,7 +122,18 @@ public class Main {
 		int puntuacionMax=0;
 		boolean existe=false;
 		boolean mismaPuntuacion=false;
-		jugarMiniJuego(true,jugoAlgo);
+		System.out.println("Puntaje total de la sesión:");
+		System.out.println(""
+				+ " Minijuegos");
+		System.out.println();
+		System.out.println(
+				"1) Carrera del Cementerio:"+carreracementerio.getpuntajeObt()+"\r\n"+//Recorre el cementerio de punta a punta antes de que el sepulturero te vea.
+				"2) Caza de Calabazas:"+ cazaCalab.getpuntajeObt() +" \r\n"+//Muerde la mayor cantidad de calabazas del huerto en 60 segundos.
+				"3) Lanzamiento de Lápidas:" + lanLap.getpuntajeObt() + " \r\n"+//Lanza una lápida lo más lejos posible.
+				"4) Sobrevivir al Amanecer:"+sobAmna.getpuntajeObt()+"\r\n");
+		System.out.println();
+		System.out.println("Guardando partida...");
+		
 		if(jugoAlgo =true) {
 			existe=interf.esNuevo(jugadorActual);
 		}
@@ -181,29 +204,21 @@ public class Main {
 		return interf.largoUsa();
 	}
 
-	public static void jugarMiniJuego(boolean revisar,boolean jugoAlgo) {
+	public static void jugarMiniJuego(boolean revisar,Jugador jugador2) {
 		boolean inicioSesión=true;
-		String completado1="Pendiente";
-		String completado2="Pendiente";
-		String completado3="Pendiente";
-		String completado4="Pendiente";
-		int puntaje1=0;
-		int puntaje2=0;
-		int puntaje3=0;
-		int puntaje4=0;
-		int option=0;
+		
 		// Escoger las el juego que quiera jugar;
 		if(revisar == false) {
 		while(inicioSesión) {
-		
+
 		System.out.println(""
 				+ " Minijuegos");
 		System.out.println();
 		System.out.println(
-				  "1) Carrera del Cementerio:"+completado1+" Puntaje obtenido:"+puntaje1+"\r\n"+//Recorre el cementerio de punta a punta antes de que el sepulturero te vea.
-				  "2) Caza de Calabazas:"+ completado2 +" Puntaje obtenido:" + puntaje2+"\r\n"+//Muerde la mayor cantidad de calabazas del huerto en 60 segundos.
-				  "3) Lanzamiento de Lápidas:" + completado3 + " Puntaje obtenido:"+puntaje3+"\r\n"+//Lanza una lápida lo más lejos posible.
-				  "4) Sobrevivir al Amanecer:"+completado4+" Puntaje obtenido:"+puntaje4+"\r\n"+
+				  "1) Carrera del Cementerio:"+completado(carreracementerio)+"\r\n"+//Recorre el cementerio de punta a punta antes de que el sepulturero te vea.
+				  "2) Caza de Calabazas:"+ completado(cazaCalab) +" \r\n"+//Muerde la mayor cantidad de calabazas del huerto en 60 segundos.
+				  "3) Lanzamiento de Lápidas:" + completado(lanLap) + " \r\n"+//Lanza una lápida lo más lejos posible.
+				  "4) Sobrevivir al Amanecer:"+completado(sobAmna)+"\r\n"+
 				  "5) Terminar sesión \r\n"+
 				  "6)  Salir");//Aguanta en pie cuando salgan los primeros rayos de sol.
 		System.out.println();
@@ -214,8 +229,8 @@ public class Main {
 		}catch(Exception e) {
 			System.out.println("Error al ingresar el valor.");
 		}
-	
-	while(0>option || option>7) {
+
+		while(0>option || option>7) {
 		System.out.println("Valor fuera de rango, escoja alguna opción correcta.");
 		try {
 			System.out.print("Escoja el juego que desee usar:");
@@ -223,184 +238,133 @@ public class Main {
 			option=s.nextInt();
 		}catch(Exception e) {
 			System.out.println("Error al ingresar el valor.");
+			}
 		}
-	}
-	
-	
-	switch(option) {
-	
+
+
+		switch(option) {
 		case 1://No se como hacer que se puede imprimir los presenter
-			if(completado1.equalsIgnoreCase("Pendiente")) {
-				carreraCementerio(completado1,puntaje1);
+			if(carreracementerio.isJuado() == false) {
+				carreraCementerio(jugador,carreracementerio);
 			}else {
 				System.out.println("Este juego ya se a jugado.En esta sesión ya no se puede Jugar");
-				System.out.println("El puntaje es "+puntaje1);
+				System.out.println("El puntaje es "+carreracementerio.getpuntajeObt());
 			}
-		
+
 			break;
 		case 2:
-			if(completado2.equalsIgnoreCase("Pendiente")) {
-				cazaCalabaza(completado2,puntaje2);
+			if(cazaCalab.isJuado() == false) {
+				cazaCalabaza(jugador,cazaCalab);
 			}else {
 				System.out.println("Este juego ya se a jugado.En esta sesión ya no se puede Jugar");
-				System.out.println("El puntaje es "+puntaje2);
+				System.out.println("El puntaje es "+cazaCalab.getpuntajeObt());
 			}
 			break;
-		
+
 		case 3:
-			if(completado3.equalsIgnoreCase("Pendiente")) {
-				lanzamientoLapidas(completado3,puntaje3);
+			if(lanLap.isJuado() == false) {
+				lanzamientoLapidas(jugador,lanLap);
 			}else {
 				System.out.println("Este juego ya se a jugado.En esta sesión ya no se puede Jugar");
-				System.out.println("El puntaje es "+puntaje3);
+				System.out.println("El puntaje es "+lanLap.getpuntajeObt());
 			}
 			break;
-		
+
 		case 4:
-			if(completado4.equalsIgnoreCase("Pendiente")) {
-				SobrevivirAmanecer(completado4,puntaje4);
+			if(sobAmna.isJuado() == false) {
+				SobrevivirAmanecer(jugador,sobAmna);
 			}else {
 				System.out.println("Este juego ya se a jugado.En esta sesión ya no se puede Jugar");
-				System.out.println("El puntaje es "+puntaje4);
+				System.out.println("El puntaje es "+sobAmna.getpuntajeObt());
 			}
 			break;
-		
-					}
-	if(!completado1.equalsIgnoreCase("Pendiente") || !completado2.equalsIgnoreCase("Pendiente") || !completado3.equalsIgnoreCase("Pendiente") ||!completado4.equalsIgnoreCase("Pendiente")) {
-		jugoAlgo = true;
-	}
-		
-				}
-			
-		}else {
-			System.out.println("Puntaje total de la sesión:");
-			System.out.println(""
-					+ " Minijuegos");
-			System.out.println();
-			System.out.println(
-					  "1) Carrera del Cementerio:"+completado1+" Puntaje obtenido:"+puntaje1+"\r\n"+//Recorre el cementerio de punta a punta antes de que el sepulturero te vea.
-					  "2) Caza de Calabazas:"+ completado2 +" Puntaje obtenido:" + puntaje2+"\r\n"+//Muerde la mayor cantidad de calabazas del huerto en 60 segundos.
-					  "3) Lanzamiento de Lápidas:" + completado3 + " Puntaje obtenido:"+puntaje3+"\r\n");//Lanza una lápida lo más lejos posible.)
-			System.out.println();
-			System.out.println("Guardando partida...");
-			guardarPartida();
+
+		}
+		if(carreracementerio.isJuado() == true && cazaCalab.isJuado() == true && lanLap.isJuado() == true && sobAmna.isJuado() == true) {
+			jugoAlgo = true;
+			revisar =true;
+			}
 		}
 	}
+	}
+
+
+	
 		
 
-	public static void SobrevivirAmanecer(String completado4, int puntaje4) {
-		// Aguanta en pie cuando salgan los primeros rayos de sol.
+public static void SobrevivirAmanecer(Jugador jugador2, MiniJuego sobAmna2) {
+		// TODO Auto-generated method stub
+	int lugar=-1;
+	int cantMonstruos=0;
+	cantMonstruos=buscarTamañoMo();
+	System.out.println(cantMonstruos);
+	Monstrous escogido=null; 
+	int puntaje1=sobAmna2.getpuntajeObt();
+	System.out.println("Monstruos disponibles:");
+	for (int i = 0; i < cantMonstruos; i++) {
+		System.out.print(i+")");
+		System.out.println(interf.escogerMonstruos(i));
+	}
+	while(lugar<=-1) {
+	try {
+		System.out.println("Escoja el Mounstruo para la carrera en el cementerio:");
 		
-		int lugar=-1;
-		int cantMonstruos=0;
-		cantMonstruos=buscarTamañoMo();
-		Monstrous escogido=null; 
-		System.out.println("Monstruos disponibles: ");
-		for (int i = 0; i < cantMonstruos; i++) {
-			System.out.print(i+")");
-			System.out.println(interf.escogerMonstruos(i));
+		lugar=s.nextInt();
+	}catch(Exception e) {
+		System.out.println("Número no ingresable.");
 		}
-		//Muerde la mayor  cantidad de calabazas del huerto en 60 seg.
-		while(lugar<=-1) {
-			try {
-				System.out.println("Escoja el Mounstruo para la caza de calabazas.");
-				lugar=s.nextInt();
-			}catch(Exception e) {
-				System.out.println("Número no ingresable.");
-				}
-			}
-			escogido=interf.obtenerMonstruo(lugar);
-			
-			if(escogido == null) {
-				System.out.println("No quedan monsturos disponibles. No se puede escoger");
-				System.out.println("Volviendo al menú principal");
-				completado4="Pendiente";
-			}else {
-				System.out.println("Se ha escogido"+escogido.getTipo());
-				System.out.println(escogido.toString());
-				calculoSobrevivirAmanecer(escogido,puntaje4);
-				completado4="Completado";
-			}
+	}
+	escogido=interf.obtenerMonstruo(lugar);
+	
+	
+	if(escogido == null) {
+		System.out.println("No quedan monsturos disponibles. No se puede escoger");
+		System.out.println("Volviendo al menú principal");
 		
-		
-		
+	}else {
+		System.out.println("Se ha escogido"+escogido.getTipo());
+		System.out.println(escogido.toString());
+		calculoSobrevivirAmanecer(escogido,puntaje1);
+		sobAmna2.setJuado(true);
+	}
+	
 	}
 
 	public static void calculoSobrevivirAmanecer(Monstrous escogido, int puntaje4) {
 		// Para escoger  con cual monstruo.
 		String tipo=escogido.getTipo();
 		boolean act=false;
-		String habilidad="";
-		double puntaje=0;
-		Double pot=null;
-		double multi=0.0;
-		switch(tipo) {
-		case "Zombi":
-			Zombie e= (Zombie) escogido;
-			pot=sobrevivir.miniJuegoZombie(e);
-			System.out.println("El zombie tienen un potencial de "+ pot);
-			System.out.println("¿Quieres usar una habilidad?");
-			System.out.println("1)Mordedor.");
-			System.out.println("0)No usar Habilidad.");
-			act=ingresarOpcion(1,0,"Lanzamiento de Lápidas");
-			if(act == true) {
-				puntaje4=sobrevivir.HabilidadMonstruo(pot,act,multi);
+		int puntaje=0;
+		double pot=0;
+		String opciones="";
+		
+		
+		while(!opciones.equalsIgnoreCase("Si") ||!opciones.equalsIgnoreCase("No")) {
+		if(escogido instanceof  Regenerable) {
+			System.out.println("Desea activar habilidad volador?");
+			System.out.println("Si/No");
+			try {
+				opciones=s.nextLine();
+			}catch(Exception e) {
+				System.out.println("Error al ingresar De nuevo");
 			}
-			System.out.println();
-			System.out.println(">> Puntaje obtenido: "+puntaje4);
-			break;
 			
-		case "Vampiro":
-			
-			vampiro v= (vampiro) escogido;
-			pot=sobrevivir.miniJuegoVampiro(v);
-			System.out.println("El vampiro tienen un potencial de "+ pot);
-			System.out.println("¿Quieres usar una habilidad?");
-			System.out.println("1)Mordedor.");
-			System.out.println("0)No usar Habilidad.");
-			act=ingresarOpcion(1,0,"Lanzamiento de Lápidas");
-			if(act == true) {
-				puntaje4=sobrevivir.HabilidadMonstruo(pot,act,multi);
+				
 			}
-			System.out.println();
-			System.out.println(">> Puntaje obtenido: "+puntaje4);
-			break;
+				
 			
-		case "Momia"://Furioso
-			Momia m= (Momia) escogido;
-			pot=sobrevivir.miniJuegoMomia(m);
-			System.out.println("La momia tienen un potencial de "+pot);
-			System.out.println("¿Quieres usar una habilidad?");
-			System.out.println();
-			System.out.println("0)No usar Habilidad.");
-			act=ingresarOpcion(1,0,"Lanzamiento de Lápidas");
-			if(act == true) {
-				puntaje4=sobrevivir.HabilidadMonstruo(pot,act,multi);
-			}
-			System.out.println();
-			System.out.println(">> Puntaje obtenido: "+puntaje4);
-			break;
-			
-		case "HombreLobo"://Furioso
-			hombreLobo h= (hombreLobo) escogido;
-			pot=sobrevivir.miniJuego(h);
-			System.out.println("El Hombre Lobo tienen un potencial de "+ pot);
-			System.out.println("¿Quieres usar una habilidad?");
-			System.out.println("1)Mordedor.");
-			System.out.println("0)No usar Habilidad.");
-			act=ingresarOpcion(2,1,"Lanzamiento de Lápidas");
-			if(act == true) {
-				puntaje4=sobrevivir.HabilidadMonstruo(pot,act,multi);
-			}
-			System.out.println();
-			System.out.println(">> Puntaje obtenido: "+puntaje4);
-			break;
+		}
+		if(opciones.equalsIgnoreCase("Si")) {
+			pot=escogido.potencialCarreraCementerio();
+			cement.calcularPuntaje(pot, 1.5);
+		}else {
+			cement.calcularPuntaje(pot, 1.0);
 		}
 		
 		
 	}
 
-	public static void lanzamientoLapidas(String completado3, int puntaje3) {
+	public static void lanzamientoLapidas(Jugador jugador2, MiniJuego lanLap2) {
 		// Lanza una lápida lo más lejos posible.
 		int lugar=-1;
 		int cantMonstruos=0;
@@ -421,16 +385,16 @@ public class Main {
 				}
 			}
 			escogido=interf.obtenerMonstruo(lugar);
-			
+			int puntaje=lanLap2.getpuntajeObt();
 			if(escogido == null) {
 				System.out.println("No quedan monsturos disponibles. No se puede escoger");
 				System.out.println("Volviendo al menú principal");
-				completado3="Pendiente";
+				lanLap2.setJuado(false);
 			}else {
 				System.out.println("Se ha escogido"+escogido.getTipo());
 				System.out.println(escogido.toString());
-				calculolanzaLapidas(escogido,puntaje3);
-				completado3="Completado";
+				calculolanzaLapidas(escogido,puntaje);
+				lanLap2.setJuado(true);
 			}
 		
 		
@@ -440,74 +404,36 @@ public class Main {
 		// TODO Auto-generated method stub
 		String tipo=escogido.getTipo();
 		boolean act=false;
-		double puntaje=0;
-		Double pot=null;
-		switch(tipo) {
-		case "Zombi":
-			Zombie e= (Zombie) escogido;
-			pot=lanza.miniJuegoZombie(e);
-			System.out.println("El zombie tienen un potencial de "+ pot);
-			System.out.println("¿Quieres usar una habilidad?");
-			System.out.println("1)Mordedor.");
-			System.out.println("0)No usar Habilidad.");
-			act=ingresarOpcion(1,0,"Lanzamiento de Lápidas");
-			if(act == true) {
-				puntaje3=lanza.HabilidadMonstruo(pot,act,"Zombi");
+		int puntaje=0;
+		double pot=0;
+		String opciones="";
+		
+		
+		while(!opciones.equalsIgnoreCase("Si") ||!opciones.equalsIgnoreCase("No")) {
+		if(escogido instanceof  Furioso) {
+			System.out.println("Desea activar habilidad volador?");
+			System.out.println("Si/No");
+			try {
+				opciones=s.nextLine();
+			}catch(Exception e) {
+				System.out.println("Error al ingresar De nuevo");
 			}
-			System.out.println();
-			System.out.println(">> Puntaje obtenido: "+puntaje3);
-			break;
 			
-		case "Vampiro":
-			
-			vampiro v= (vampiro) escogido;
-			pot=lanza.miniJuegoVampiro(v);
-			System.out.println("El vampiro tienen un potencial de "+ pot);
-			System.out.println("¿Quieres usar una habilidad?");
-			System.out.println("1)Mordedor.");
-			System.out.println("0)No usar Habilidad.");
-			act=ingresarOpcion(1,0,"Lanzamiento de Lápidas");
-			if(act == true) {
-				puntaje3=lanza.HabilidadMonstruo(pot,act,"Vampiro");
+				
 			}
-			System.out.println();
-			System.out.println(">> Puntaje obtenido: "+puntaje3);
-			break;
+				
 			
-		case "Momia"://Furioso
-			Momia m= (Momia) escogido;
-			pot=lanza.miniJuegoMomia(m);
-			System.out.println("La momia tienen un potencial de "+pot);
-			System.out.println("¿Quieres usar una habilidad?");
-			System.out.println();
-			System.out.println("0)No usar Habilidad.");
-			act=ingresarOpcion(1,0,"Lanzamiento de Lápidas");
-			if(act == true) {
-				puntaje3=lanza.HabilidadMonstruo(pot,act,"Momia");
-			}
-			System.out.println();
-			System.out.println(">> Puntaje obtenido: "+puntaje3);
-			break;
-			
-		case "HombreLobo"://Furioso
-			hombreLobo h= (hombreLobo) escogido;
-			pot=lanza.miniJuego(h);
-			System.out.println("El Hombre Lobo tienen un potencial de "+ pot);
-			System.out.println("¿Quieres usar una habilidad?");
-			System.out.println("1)Mordedor.");
-			System.out.println("0)No usar Habilidad.");
-			act=ingresarOpcion(2,1,"Lanzamiento de Lápidas");
-			if(act == true) {
-				puntaje3=lanza.HabilidadMonstruo(pot,act,"HombreLobo");
-			}
-			System.out.println();
-			System.out.println(">> Puntaje obtenido: "+puntaje3);
-			break;
+		}
+		if(opciones.equalsIgnoreCase("Si")) {
+			pot=escogido.potencialCarreraCementerio();
+			cement.calcularPuntaje(pot, 1.5);
+		}else {
+			cement.calcularPuntaje(pot, 1.0);
 		}
 		
 	}
 
-	public static void cazaCalabaza(String completado2, int puntaje2) {
+	public static void cazaCalabaza(Jugador jugador2, MiniJuego cazaCalab2) {
 		//Se procede a presentar las opciones de Caza Calabazas.
 		//Primero Se tiene que escoger el monstruo
 		int lugar=-1;
@@ -529,16 +455,16 @@ public class Main {
 				}
 			}
 			escogido=interf.obtenerMonstruo(lugar);
-			
+			int puntaje=cazaCalab2.getpuntajeObt();
 			if(escogido == null) {
 				System.out.println("No quedan monsturos disponibles. No se puede escoger");
 				System.out.println("Volviendo al menú principal");
-				completado2="Pendiente";
+				cazaCalab2.setJuado(false);
 			}else {
 				System.out.println("Se ha escogido"+escogido.getTipo());
 				System.out.println(escogido.toString());
-				calculocazaCalabazas(escogido,puntaje2);
-				completado2="Completado";
+				calculocazaCalabazas(escogido,puntaje);
+				cazaCalab2.setJuado(true);
 			}
 			
 		
@@ -548,84 +474,51 @@ public class Main {
 		// Escogido el monstruo, se escoge la fórmula dependinedo del tipo de monstruo escogido.
 		String tipo=escogido.getTipo();
 		boolean act=false;
-		double puntaje=0;
-		Double pot=null;
-		switch(tipo) {
-		case "Zombi":
-			Zombie e= (Zombie) escogido;
-			pot=cazas.miniJuegoZombie(e);
-			System.out.println("El zombie tienen un potencial de "+ pot);
-			System.out.println("¿Quieres usar una habilidad?");
-			System.out.println("1)Mordedor.");
-			System.out.println("0)No usar Habilidad.");
-			act=ingresarOpcion(2,1,"Caza de Calabazas");
-			if(act == true) {
-				puntaje2=cazas.HabilidadMonstruo(pot,act,"Zombi");
+		int puntaje=0;
+		double pot=0;
+		String opciones="";
+		
+		
+		while(!opciones.equalsIgnoreCase("Si") ||!opciones.equalsIgnoreCase("No")) {
+		if(escogido instanceof  Mordedor) {
+			System.out.println("Desea activar habilidad volador?");
+			System.out.println("Si/No");
+			try {
+				opciones=s.nextLine();
+			}catch(Exception e) {
+				System.out.println("Error al ingresar De nuevo");
 			}
-			System.out.println();
-			System.out.println(">> Puntaje obtenido: "+puntaje2);
-			break;
 			
-		case "Vampiro":
-			
-			vampiro v= (vampiro) escogido;
-			pot=cazas.miniJuegoVampiro(v);
-			System.out.println("El vampiro tienen un potencial de "+ pot);
-			System.out.println("¿Quieres usar una habilidad?");
-			System.out.println("1)Mordedor.");
-			System.out.println("0)No usar Habilidad.");
-			act=ingresarOpcion(2,1,"Caza de Calabazas");
-			if(act == true) {
-				puntaje2=cazas.HabilidadMonstruo(pot,act,"Vampiro");
+				
 			}
-			System.out.println();
-			System.out.println(">> Puntaje obtenido: "+puntaje2);
-			break;
+				
 			
-		case "Momia":
-			Momia m= (Momia) escogido;
-			pot=cazas.miniJuegoMomia(m);
-			System.out.println("La momia tienen un potencial de "+pot);
-			System.out.println("¿Quieres usar una habilidad?");
-			System.out.println();
-			System.out.println("0)No usar Habilidad.");
-			act=ingresarOpcion(1,0,"Caza de Calabazas");
-			if(act == true) {
-				puntaje2=cazas.HabilidadMonstruo(pot,act,"Momia");
-			}
-			System.out.println();
-			System.out.println(">> Puntaje obtenido: "+puntaje2);
-			break;
-			
-		case "HombreLobo":
-			hombreLobo h= (hombreLobo) escogido;
-			pot=cazas.miniJuego(h);
-			System.out.println("El Hombre Lobo tienen un potencial de "+ pot);
-			System.out.println("¿Quieres usar una habilidad?");
-			System.out.println("1)Mordedor.");
-			System.out.println("0)No usar Habilidad.");
-			act=ingresarOpcion(2,1,"Caza de Calabazas");
-			if(act == true) {
-				puntaje2=cazas.HabilidadMonstruo(pot,act,"HombreLobo");
-			}
-			System.out.println();
-			System.out.println(">> Puntaje obtenido: "+puntaje2);
-			break;
-		}	
+		}
+		if(opciones.equalsIgnoreCase("Si")) {
+			pot=escogido.potencialCarreraCementerio();
+			cement.calcularPuntaje(pot, 1.5);
+		}else {
+			cement.calcularPuntaje(pot, 1.0);
+		}
 	}
 
-	public static void carreraCementerio(String completado1, int puntaje1) {
+	public static void carreraCementerio(Jugador jugador, MiniJuego carreraCementerio2) {
 		// Una vez llamdo se muestran los monstruos
+		int opces=0;
 		int lugar=-1;
 		int cantMonstruos=0;
 		cantMonstruos=buscarTamañoMo();
 		System.out.println(cantMonstruos);
 		Monstrous escogido=null; 
+		int puntaje1=carreraCementerio2.getpuntajeObt();
 		System.out.println("Monstruos disponibles:");
 		for (int i = 0; i < cantMonstruos; i++) {
-			System.out.print(i+")");
+			opces =opces +1;
+			System.out.print(opces+")");
 			System.out.println(interf.escogerMonstruos(i));
+			
 		}
+		System.out.println("0)volver al menu");
 		while(lugar<=-1) {
 		try {
 			System.out.println("Escoja el Mounstruo para la carrera en el cementerio:");
@@ -635,18 +528,21 @@ public class Main {
 			System.out.println("Número no ingresable.");
 			}
 		}
+		if(lugar == 0) {
+			return;
+		}
 		escogido=interf.obtenerMonstruo(lugar);
 		
 		
 		if(escogido == null) {
 			System.out.println("No quedan monsturos disponibles. No se puede escoger");
 			System.out.println("Volviendo al menú principal");
-			completado1="Pendiente";
+			
 		}else {
 			System.out.println("Se ha escogido"+escogido.getTipo());
 			System.out.println(escogido.toString());
 			calculoCarreraCementerio(escogido,puntaje1);
-			completado1="Completado";
+			carreraCementerio2.setJuado(true);
 		}
 		
 	}
@@ -655,137 +551,36 @@ public class Main {
 		// Dependiendo el tipo de monstruo se escoge
 		String tipo=escogido.getTipo();
 		boolean act=false;
-		double puntaje=0;
-		switch(tipo) {
-		case "Zombi":
-			Zombie e= (Zombie) escogido;
-			Double pot=cement.miniJuegoZombie(e);
-			System.out.println("El zombie tienen un potencial de "+ pot);
-			System.out.println("¿Quieres usar una habilidad?");
-			System.out.println();
-			System.out.println("0)No usar Habilidad.");
-			act=ingresarOpcion(1,0,"Carrero Cementerio");
-			if(act == true) {
-				puntaje1=cement.HabilidadMonstruo(pot,act,"Zombi");
-			}
-			System.out.println();
-			System.out.println(">> Puntaje obtenido: "+puntaje1);
-			break;
-			
-		case "Vampiro":
-			
-			vampiro v= (vampiro) escogido;
-			Double cam=cement.miniJuegoVampiro(v);
-			System.out.println("El vampiro tienen un potencial de "+ cam);
-			System.out.println();
-			System.out.println("1)Volador.");
-			System.out.println("0)No usar Habilidad.");
-			act=ingresarOpcion(2,1,"Carrero Cementerio");
-			if(act == true) {
-				puntaje1=cement.HabilidadMonstruo(cam,act,"Vampiro");
-			}
-			System.out.println();
-			System.out.println(">> Puntaje obtenido: "+puntaje1);
-			break;
-			
-		case "Momia":
-			Momia m= (Momia) escogido;
-			Double l=cement.miniJuegoMomia(m);
-			System.out.println("La momia tienen un potencial de "+ l);
-			System.out.println("¿Quieres usar una habilidad?");
-			System.out.println();
-			System.out.println("0)No usar Habilidad.");
-			act=ingresarOpcion(1,0,"Carrero Cementerio");
-			if(act == true) {
-				puntaje1=cement.HabilidadMonstruo(l,act,"Momia");
-			}
-			System.out.println();
-			System.out.println(">> Puntaje obtenido: "+puntaje1);
-			break;
-			
-		case "HombreLobo":
-			hombreLobo h= (hombreLobo) escogido;
-			Double k=cement.miniJuego(h);
-			System.out.println("El Hombre Lobo tienen un potencial de "+ k);
-			System.out.println("¿Quieres usar una habilidad?");
-			System.out.println();
-			System.out.println("0)No usar Habilidad.");
-			act=ingresarOpcion(1,0,"Carrero Cementerio");
-			if(act == true) {
-				puntaje=cement.HabilidadMonstruo( k,act,"HombreLobo");
-			}
-			System.out.println();
-			System.out.println(">> Puntaje obtenido: "+puntaje);
-			break;
-			
+		int puntaje=0;
+		double pot=0;
+		String opciones="";
 		
 		
-		}
-		
-	}
-
-	public static boolean ingresarOpcion(int cantValor, int PrimerValor, String string) {
-		// metodo para escoger opcion
-		int valor=-1;
-		String habilidad="";
-		if(string.equalsIgnoreCase("Carrero Cementerio")) {
-			habilidad="1)Volador";
-		}else {
-			if(string.equalsIgnoreCase("Caza de Calabazas")) {
-				habilidad="1)Mordedor";
-			}else {
-				if(string.equalsIgnoreCase("Lanzamiento de Lápidas")) {
-					habilidad="1)Furioso";
-				}else {
-					habilidad="1)Regenerable  ";
-				}
-			}
-		}
-		while(valor<0) {
-		if(cantValor==1) {
-			System.out.print(">");
+		while(!opciones.equalsIgnoreCase("Si") ||!opciones.equalsIgnoreCase("No")) {
+		if(escogido instanceof  Volador) {
+			System.out.println("Desea activar habilidad volador?");
+			System.out.println("Si/No");
 			try {
-			valor=s.nextInt();
-			while(valor !=PrimerValor || valor !=0) {
-				System.out.println("Valor fuera de reango.Intente de nuevo");
-				System.out.println("¿Quieres usar una habilidad?");
-				System.out.println();
-				System.out.println("0)No usar Habilidad.");
-				valor=s.nextInt();
-			}
+				opciones=s.nextLine();
 			}catch(Exception e) {
-				System.out.println("Formato no válido");
-				}	
-			}else {
-				
-				System.out.print(">");
-				try {
-				valor=s.nextInt();
-				while(valor !=PrimerValor || valor !=0 ) {
-					System.out.println("Valor fuera de reango.Intente de nuevo");
-					System.out.println("¿Quieres usar una habilidad?");
-					System.out.println();
-					System.out.println(habilidad);
-					System.out.println("0)No usar Habilidad.");
-					valor=s.nextInt();
-				}
-				}catch(Exception e) {
-					System.out.println("Formato no válido");
-				}
+				System.out.println("Error al ingresar De nuevo");
+			}
+			
 				
 			}
+				
+			
 		}
-		if(valor==0) {
-			System.out.println("Habilidad no activada.  ");
-			return false;
-			
+		if(opciones.equalsIgnoreCase("Si")) {
+			pot=escogido.potencialCarreraCementerio();
+			cement.calcularPuntaje(pot, 1.5);
 		}else {
-			return true;
-			
+			cement.calcularPuntaje(pot, 1.0);
 		}
 		
 	}
 
+	
 	public static int buscarTamañoMo() {
 		// Buscar el tamaño de la lista
 		return interf.obtTamañoMons();
@@ -813,7 +608,7 @@ public class Main {
 			
 	}
 
-	public static String menu() {
+	public static void menu() {
 		// Se empieza en menu de usuario luego de leer los archivos y que exista el archivo monstruo.txt
 		String nombreIngresado="";
 		System.out.println("=========================================\r\n"
@@ -846,14 +641,20 @@ public class Main {
 		}
 		
 		nombreisExiste(nombreIngresado);
-		jugadorActual=nombreIngresado;
-		return nombreIngresado;
 	}
 
 	public static void nombreisExiste(String nombreIngresado) {
 		// Comparar este nombre, con los ya ingresados
-		
-		System.out.println(interf.buscarNombre(nombreIngresado));
+		boolean esta=interf.buscarNombre(nombreIngresado);
+		if(esta ==true) {
+			System.out.println("El jugador se llama: "+nombreIngresado);
+			jugador=new Jugador(nombreIngresado,0);
+			interf.buscarPuntaje(jugador);
+			
+		}else {
+			System.out.println( "El jugador no había estado ingresado. Se guarda en el registro");
+			jugador=new Jugador(nombreIngresado,0);
+		}
 		
 	}
 
@@ -906,7 +707,22 @@ public class Main {
 	public static void crearRegistro(String linea) {
 		System.out.println(interf.leerRegistro(linea));
 		
-		
+	
+	}
+	public static String completado(MiniJuego carreraCementerio2) {
+		// TODO Auto-generated method stub
+		if(carreraCementerio2.isJuado()== true) {
+			int puntaje=buscarpuntaje(carreraCementerio2);
+			return "[JUGADO-"+puntaje+"]";
+		}
+		return "";
 	}
 
+	public static int buscarpuntaje(MiniJuego carreraCementerio2) {
+		// TODO Auto-generated method stub
+		return carreraCementerio2.getpuntajeObt();
+	}
+
+	
 }
+
