@@ -1,11 +1,12 @@
 package Dominio;
 
-import App.CazaCalabasasImpl;
-import App.LanzamientoLápidasImpl;
+
+
 import App.Mordedor;
 import App.Regenerable;
-import App.SobrevivirAmanecerImpl;
+
 import App.calculoCarreraCementerio;
+import App.miniJuego;
 
 public class Zombie  extends Monstrous implements Regenerable, Mordedor{
 	private int FuerzaMordida;
@@ -31,12 +32,7 @@ public class Zombie  extends Monstrous implements Regenerable, Mordedor{
 	}
 
 
-	@Override
-	public void accept(calculoCarreraCementerio visitor) {
-		// TODO Auto-generated method stub
-		
-	}
-
+	
 
 	@Override
 	public boolean Mordedor() {
@@ -91,6 +87,41 @@ public class Zombie  extends Monstrous implements Regenerable, Mordedor{
 		// Dice que ha se ha usado
 		return "Ya ha sido usado ateriormente.No se puede usar el multiplicxador.";
 		
+	}
+
+
+	@Override
+	public void accept(miniJuego visitor) {
+		// TODO Auto-generated method stub
+		visitor.miniJuego(this);
+	}
+
+
+	@Override
+	public double potencialSobrevivirAmanecer() {
+		double potencial= this.getResistencia() * this.getVida() /100;
+		return potencial;
+	}
+
+
+	@Override
+	public double potencialLanzamientoLapidas() {
+		double puntaje=this.getFuerza() * this.getResistencia() / 100;
+		return puntaje;
+	}
+
+
+	@Override
+	public double potencialCazaCalabazas() {
+		double potencial=(this.getFuerzaMordida() * this.getVida())/100 + (this.getResistencia()/2);
+		return potencial;
+	}
+
+
+	@Override
+	public double potencialCarreraCementerio() {
+		double potencial=this.getVelocidad() * this.getResistencia()/100;
+		return potencial;
 	}
 
 
