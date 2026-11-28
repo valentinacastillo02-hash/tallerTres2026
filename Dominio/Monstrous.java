@@ -1,8 +1,6 @@
 package Dominio;
 
-import App.CazaCalabasasImpl;
-import App.LanzamientoLápidasImpl;
-import App.SobrevivirAmanecerImpl;
+
 import App.calculoCarreraCementerio;
 import App.miniJuego;
 
@@ -70,14 +68,18 @@ public abstract class Monstrous {
 	
 	
 	
-	public abstract void accept(calculoCarreraCementerio visitor);
+	
 	
 
-	public void accept(miniJuego visitor) {
-		// TODO Auto-generated method stub
-		
-	}
-	
+	public abstract void accept(miniJuego visitor);
+	public abstract double potencialSobrevivirAmanecer();
+
+    public abstract double potencialLanzamientoLapidas();
+
+    public abstract double potencialCazaCalabazas();
+
+    public abstract double potencialCarreraCementerio();
+    
 	
 	//Tipo;Vida;Velocidad;Fuerza;Resistencia;
 }
