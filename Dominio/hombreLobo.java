@@ -1,19 +1,19 @@
 package Dominio;
 
-import App.CazaCalabasasImpl;
+
 import App.Furioso;
-import App.LanzamientoLápidasImpl;
+
 import App.Mordedor;
-import App.SobrevivirAmanecerImpl;
+
 import App.calculoCarreraCementerio;
 import App.miniJuego;
 
 public class hombreLobo extends Monstrous implements Furioso,Mordedor{
 	private int Ferocidad;
-	private float FaseLunar;
+	private int FaseLunar;
 	private boolean Furia;
 	private boolean Morder;
-	public hombreLobo(String tipo, int vida, int velocidad, int fuerza, int resistencia, int ferocidad, float faseLunar) {
+	public hombreLobo(String tipo, int vida, int velocidad, int fuerza, int resistencia, int ferocidad, int faseLunar) {
 		super(tipo, vida, velocidad, fuerza, resistencia);
 		this.Ferocidad = ferocidad;
 		this.FaseLunar = faseLunar;
@@ -27,7 +27,7 @@ public class hombreLobo extends Monstrous implements Furioso,Mordedor{
 	}
 
 
-	public float getFaseLunar() {
+	public int getFaseLunar() {
 		return FaseLunar;
 	}
 
@@ -89,10 +89,45 @@ public class hombreLobo extends Monstrous implements Furioso,Mordedor{
 	}
 
 
+	
+
+
 	@Override
-	public void accept(calculoCarreraCementerio visitor) {
+	public void accept(miniJuego visitor) {
 		// TODO Auto-generated method stub
+		visitor.miniJuego(this);
+	}
+
+
+	@Override
+	public double potencialSobrevivirAmanecer() {
+		double potencial =(this.getResistencia() + this.getVida()) / 2 * (5-this.getFaseLunar()) / 4; 
+		return potencial;
+	}
+
+
+	@Override
+	public double potencialLanzamientoLapidas() {
+		double puntaje=this.getFerocidad() * this.getFaseLunar() / 4 + this.getVelocidad() / 4;
+		return puntaje;
 		
+	}
+
+
+	@Override
+	public double potencialCazaCalabazas() {
+		// TODO Auto-generated method stub
+		double potencial=this.getFerocidad() * this.getFaseLunar() /4 + this.getVelocidad() /4;
+		return potencial;
+	}
+
+
+	@Override
+	public double potencialCarreraCementerio() {
+		// TODO Auto-generated method stub
+		double potencial=(this.getVelocidad() + this.getFerocidad()/5)*this.getFaseLunar()/4;
+		
+		return potencial;
 	}
 
 
